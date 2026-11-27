@@ -56,7 +56,7 @@ npx hardhat build
 bash
 npx hardhat test
 📍 已部署合约地址 (Sepolia 测试网)
-FundMe: 0x9F44F9E90C974dcEF7fc989A26D8C2a9470F1573
+FundMe: 0x9a341c30e106D8db1bEA9C7a75b9A7594fb8c5c2
 
 <br> <br> <br>
 FundMe Smart Contract (English Version)
@@ -117,4 +117,4 @@ npx hardhat build
 bash
 npx hardhat test
 📍 Deployed Contract Address (Sepolia Testnet)
-FundMe: 0x9F44F9E90C974dcEF7fc989A26D8C2a9470F1573
+FundMe: 0x9a341c30e106D8db1bEA9C7a75b9A7594fb8c5c2
