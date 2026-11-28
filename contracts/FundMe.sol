@@ -6,6 +6,7 @@ import "@chainlink/contracts/src/v0.8/shared/interfaces/AggregatorV3Interface.so
 contract FundMe {
     //谁打了多少钱
     mapping(address =>uint256)public addressToAmountFunded;
+    mapping(address=>bool) public hasFunded;
     //都有谁打钱了
     address[] public funders;
     //设置截止时间
@@ -33,6 +34,7 @@ contract FundMe {
     error FundMe_TransferFailed();
     error FundMe_NotTureOwner();
     error FundMe_TimeNotOver();
+    error FundMe_NoSuchUser();
 
     modifier onlyOwner(){
         if(msg.sender !=    i_owner)revert FundMe_NotTureOwner();
@@ -58,7 +60,10 @@ contract FundMe {
                 revert FundMe_NeedMoreETH();
         }
         addressToAmountFunded[msg.sender]+=msg.value;
-        funders.push(msg.sender);
+        if(!hasFunded[msg.sender]){
+            funders.push(msg.sender);
+            hasFunded[msg.sender]=true;
+        }
 
     }
     //2.设置一个函数，在规定时间内，用户可以提取自己的余额，超出规定时间只有拥有者可以提取余额

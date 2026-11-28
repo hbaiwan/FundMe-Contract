@@ -1,0 +1,54 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_34-4a1adcc6bb55a723db33f958510ff4a1c6f56987",
+  "solcVersion": "0.8.34",
+  "solcLongVersion": "0.8.34+commit.80d5c536",
+  "compilerType": "solc",
+  "toolVersions": {
+    "hardhat": "3.22.0"
+  },
+  "userSourceNameMap": {
+    "contracts/FundMe.sol": "project/contracts/FundMe.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "osaka",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": [
+        "project/:@chainlink/contracts/=npm/@chainlink/contracts@1.5.0/"
+      ]
+    },
+    "sources": {
+      "npm/@chainlink/contracts@1.5.0/src/v0.8/shared/interfaces/AggregatorV3Interface.sol": {
+        "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\n\n// solhint-disable-next-line interface-starts-with-i\ninterface AggregatorV3Interface {\n  function decimals() external view returns (uint8);\n\n  function description() external view returns (string memory);\n\n  function version() external view returns (uint256);\n\n  function getRoundData(\n    uint80 _roundId\n  ) external view returns (uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound);\n\n  function latestRoundData()\n    external\n    view\n    returns (uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound);\n}\n"
+      },
+      "project/contracts/FundMe.sol": {
+        "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.34;\nimport \"@chainlink/contracts/src/v0.8/shared/interfaces/AggregatorV3Interface.sol\";\n\n\ncontract FundMe {\n    //谁打了多少钱\n    mapping(address =>uint256)public addressToAmountFunded;\n    //都有谁打钱了\n    address[] public funders;\n    //设置截止时间\n    uint256 public immutable deadline;\n    //设置时间在开启合约的三十天后\n     AggregatorV3Interface internal priceFeed;\n    //设置出实时价格\n    //设置出合约的拥有者\n    address public immutable i_owner;\n\n\n    constructor(address _priceFeedAddress){\n        deadline = block.timestamp+30 days;\n\n        priceFeed=AggregatorV3Interface(_priceFeedAddress);\n\n        i_owner=msg.sender;\n\n    }\n    \n\n    error FundMe_NeedMoreETH();\n    error FundMe_TimeOver(string massage);\n    error FundMe_NoFundsToWithdraw(string massage);\n    error FundMe_TransferFailed();\n    error FundMe_NotTureOwner();\n    error FundMe_TimeNotOver();\n\n    modifier onlyOwner(){\n        if(msg.sender !=    i_owner)revert FundMe_NotTureOwner();\n        _;\n        }\n\n    //通过预言机查看账户一共多少钱\n    //获取实时USD\n    function getPrice() public view returns(uint256){\n        ( ,int256 answer, , , )=priceFeed.latestRoundData();\n        return uint256(answer*1e10);\n    }\n    //将合约中的ETH转化为USD\n    function GetConversionRate(uint256 ethAmount) public view returns(uint256){\n        uint256 ethPrice=getPrice();\n        uint256 ethAmountInUSD=(ethAmount*ethPrice)/1e18;\n        return ethAmountInUSD;\n    }\n\n    //1.接受转账，并根据转账的地址和数目匹配\n    function fund() public payable {\n        if (GetConversionRate(msg.value)<5*1e18){\n                revert FundMe_NeedMoreETH();\n        }\n        addressToAmountFunded[msg.sender]+=msg.value;\n        funders.push(msg.sender);\n\n    }\n    //2.设置一个函数，在规定时间内，用户可以提取自己的余额，超出规定时间只有拥有者可以提取余额\n    function withdrawFunds() public{\n        //先判断时间过了没有\n        if (block.timestamp>deadline){\n            revert FundMe_TimeOver(\"time is over\");\n        }\n        //再判断余额是否为0\n        uint256 amount = addressToAmountFunded[msg.sender];\n        if (amount==0){\n            revert FundMe_NoFundsToWithdraw(\"you have no balance\");\n        }\n        //在时间符合，且有余额的情况下，先对账户进行清零\n        \n        addressToAmountFunded[msg.sender]=0;\n        (bool success,)= msg.sender.call{value:amount}(\"\");\n        if (!success){\n            revert FundMe_TransferFailed();\n        }\n\n    }\n    //超出截止时间后只有拥有者可以提取存款\n    function WithdrawAllFunds()  public onlyOwner  {\n        if (block.timestamp<=deadline){\n            revert FundMe_TimeNotOver();\n\n        }\n        uint256 totalPrice=address(this).balance;\n        (bool success,)=i_owner.call{value:totalPrice}(\"\");\n        if(!success){\n            revert  FundMe_TransferFailed();\n        }\n\n    }\n    \n\n\n}"
+      }
+    }
+  }
+}

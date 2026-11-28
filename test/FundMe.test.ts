@@ -2,6 +2,7 @@ import { expect } from "chai";
 import { time } from "console";
 import type {parseEther } from "ethers";
 import hre from "hardhat"; 
+import { sensitiveHeaders } from "http2";
 import { beforeEach } from "mocha";
 import { isAnyArrayBuffer } from "util/types";
 //FundMe的功能：别人投款，投款人退款,规定时间前退款，到时间后owner提款
@@ -25,19 +26,18 @@ describe("FundMe",function(){
     beforeEach(async function(){
         [owner,user1]=await ethers.getSigners();
 
-                // 1. 获取工厂（大写 M）
         const MockV3AggregatorFactory = await ethers.getContractFactory("MockV3Aggregator");
         
-        // 2. 部署实例（小写 m，注意这里改成了 mockV3Aggregator）
+        
         mockV3Aggregator = await MockV3AggregatorFactory.deploy(8, 3000n * 10n**8n);
         
-        // 3. 等待实例部署完成（调用小写 m 的方法）
+        
         await mockV3Aggregator.waitForDeployment();
 
-        // 4. 获取 FundMe 工厂
+        
         const FundMeFactory = await ethers.getContractFactory("FundMe");
         
-        // 5. 部署 FundMe 实例，传入小写 m 的地址
+        
         fundMe = await FundMeFactory.deploy(await mockV3Aggregator.getAddress());
         await fundMe.waitForDeployment();
     });
@@ -63,6 +63,16 @@ describe("FundMe",function(){
             const fundMeAccount=await fundMe.addressToAmountFunded(user1.address);
             expect(fundMeAccount).to.be.equal(sendValue);
             expect(await fundMe.funders(0)).to.equal(user1.address);
+
+        })
+        it ("如果一个人重复打款，价值应该累加",async function(){
+            const testBalance=ethers.parseEther("0.01");
+            await (fundMe.connect(user1).fund({value:testBalance}));
+            await (fundMe.connect(user1).fund({value:testBalance}));
+            const AccountBalance=await fundMe.addressToAmountFunded(user1.address);
+            expect(AccountBalance).to.be.equal(testBalance*2n);
+            expect(await fundMe.funders(0)).to.be.equal(user1.address);
+            
 
         })
 
