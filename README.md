@@ -22,13 +22,13 @@ FundMe Smart Contract (去中心化众筹合约)
 🛡️ 安全审计与防御 (Security Audit & Defense)
 在合约设计与测试阶段，严格遵循了智能合约安全最佳实践：
 
-防重入攻击 (Reentrancy Defense)：在 withdrawFunds 函数中严格执行 CEI（检查-生效-交互） 模式。先将用户余额状态清零，最后再进行底层 call 转账，彻底阻断恶意合约的重入路径。
+防重入攻击 (Reentrancy Defense)：在 withdrawFunds 函数中严格执行 CEI（检查-生效-交互） 模式。先将用户余额状态清零，最后再进行底层 call 转账，阻断恶意合约的重入路径。
 
 越权访问拦截 (Access Control)：使用 immutable 关键字锁定 Owner 地址，并通过 onlyOwner 修饰符严格限制 WithdrawAllFunds 函数的权限。
 
 Gas 优化与安全报错：摒弃传统的 require 字符串，全面采用自定义错误 (Custom Errors)（如 FundMe_NeedMoreETH），既节省 Gas 又提升了报错的精准度。
 
-极端边界测试 (Edge Cases Testing)：使用 RPC evm_increaseTime 进行“时间旅行”，模拟 30 天前后的极端状态，验证时间锁逻辑；并模拟“黑客”账户进行越权提款测试，确保合约完美拦截。
+极端边界测试 (Edge Cases Testing)：使用 RPC evm_increaseTime 进行“时间旅行”，模拟 30 天前后的极端状态，验证时间锁逻辑；并模拟“黑客”账户进行越权提款测试，确保合约拦截。
 
 🛠️ 技术栈
 Solidity (^0.8.34)
@@ -72,7 +72,7 @@ After 30 days: Users can no longer refund, and only the contract Owner can withd
 
 🌟 Key Features: AI-Assisted & Security Audit
 🤖 AI-Assisted Development
-AI technologies were deeply integrated into the development and debugging process:
+AI tools were used for debugging, dependency resolution, and test generation. All contract logic and security behaviors were manually reviewed and verified through automated tests.
 
 Architecture Migration: Successfully migrated the project from Hardhat 2 to the latest Hardhat 3, resolving Ethers v6 API breaking changes (e.g., waitForDeployment).
 
@@ -89,7 +89,7 @@ Access Control: Used the immutable keyword to lock the Owner address, restrictin
 
 Gas Optimization & Safe Errors: Replaced traditional require strings with Custom Errors (e.g., FundMe_NeedMoreETH), saving Gas and improving error precision.
 
-Edge Cases Testing: Used RPC evm_increaseTime for "Time Travel" to simulate states before and after the 30-day lock, verifying the time-lock logic. Simulated "hacker" accounts attempting unauthorized withdrawals to ensure the contract perfectly intercepts them.
+Edge Cases Testing: Used RPC evm_increaseTime for "Time Travel" to simulate states before and after the 30-day lock, verifying the time-lock logic. Simulated "hacker" accounts attempting unauthorized withdrawals to ensure the contract intercepts them.
 
 🛠️ Tech Stack
 Solidity (^0.8.34)
