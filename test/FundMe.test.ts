@@ -98,6 +98,21 @@ describe("FundMe",function(){
             .to.be.revertedWithCustomError(fundMe, "FundMe_TimeOver");;
 
         })
+            it("没有捐款的用户退款会回滚", async function () {
+      await expect(fundMe.connect(owner).withdrawFunds())
+        .to.be.revertedWithCustomError(fundMe, "FundMe_NoFundsToWithdraw");
+    });
+
+        it("两个用户捐款后，owner最终能取走全部余额", async function () {
+        await fundMe.connect(user1).fund({ value: ethers.parseEther("0.01") });
+        await fundMe.connect(owner).fund({ value: ethers.parseEther("0.02") }); // 假设 owner 也打钱
+        
+        await ethers.provider.send("evm_increaseTime", [31 * 24 * 60 * 60]);
+        await ethers.provider.send("evm_mine", []);
+
+        await fundMe.connect(owner).WithdrawAllFunds();
+        expect(await ethers.provider.getBalance(await fundMe.getAddress())).to.equal(0);
+        });
     })
     describe("owner只能在截止时间之后进行提款",async function(){
 
